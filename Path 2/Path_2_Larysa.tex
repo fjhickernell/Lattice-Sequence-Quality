@@ -1,0 +1,126 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\allowdisplaybreaks
+\setlist{itemsep=3pt,topsep=5pt}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{corollary}[proposition]{Corollary}
+\newtheorem{lemma}{Lemma}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\bbone}{\boldsymbol{1}}
+\newcommand{\btheta}{\boldsymbol{\theta}}
+\newcommand{\bk}{\boldsymbol{k}}
+\newcommand{\bh}{\boldsymbol{h}}
+\newcommand{\bx}{\boldsymbol{x}}
+\newcommand{\by}{\boldsymbol{y}}
+\newcommand{\bDelta}{\boldsymbol{\Delta}}
+\newcommand{\cH}{\mathcal H}
+
+\newcommand{\rev}{\operatorname{rev}}
+
+
+\begin{document}
+\section{Unrestricted point weights by recursive FFT solves}
+\begin{lemma} [Bit-reversal identities]
+\[
+ \rev_{2N}(i)=2\rev_N(i),\qquad
+ \rev_{2N}(N+i)=2\rev_N(i)+1,
+ \quad 0\le i<N
+\]
+\end{lemma}
+\begin{proof}
+Let $N = 2^q$ so $2N = 2^{q+1}$. Binary expansion of an integer $i, 0  \le i < N$:
+\[
+i = \sum_{\ell = 0}^{q-1}b_{\ell}2^{\ell}, \quad b_{\ell} \in \{0,1\}.
+\]
+Define
+\[
+\rev_{N}(i) = \sum_{\ell = 0}^{q-1} b_{\ell}2^{q-1-\ell},
+\] which reverses the order of the $q$ binary digits.
+
+ The binary expansion of $i$ with $q+1$ digits, where $0  \le i < 2N$:
+\[
+i = \sum_{\ell = 0}^{q}b_{\ell}2^{\ell} = \sum_{\ell = 0}^{q-1}b_{\ell}2^{\ell} + 0 \times 2^q,
+%,\quad b_{\ell} \in \{0,1\}.
+\]
+Since $0\le i<N$, its binary representation with $q+1$ digits has an additional most significant digit equal to zero, i.e. $b_q=0$. Reversing these $q+1$ digits gives:
+\begin{align*}
+    \rev_{2N}(i) &= \sum_{\ell = 0}^{q} b_{\ell}2^{q-\ell} \\
+    &= \sum_{\ell=0}^{q-1}b_{\ell}2^{q-\ell} +  0 \times 2^0 \\
+    &= 2\sum_{\ell=0}^{q-1}b_{\ell}2^{q-1-\ell} \\
+    &= 2\rev_{N}(i)
+\end{align*}
+
+Now consider $N + i = 2^q + i$. Its binary representation with $q+1$ digits has most significant digit equal to one, i.e. $b_q=1$. Thus,
+\[
+N + i = 1\times 2^q + \sum_{\ell=0}^{q-1} b_{\ell}2^{\ell}
+\]
+Then these $q+1$ digits gives:
+\begin{align*}
+    \rev_{2N}(N +i) &= 1 \times 2^0 + \sum_{\ell=0}^{q-1} b_{\ell}2^{q-\ell} \\
+    &= 1 + 2\sum_{\ell=0}^{q-1}b_{\ell}2^{q-1-\ell} \\
+    &= 1 + 2\rev_{N}(i)
+\end{align*}
+
+
+
+\end{proof}
+
+
+\begin{lemma} [Circulant embedding]
+    %Let $H=2^{\lceil\log_2n\rceil}$
+\[
+G_n=P_{n,H}C_HP_{n,H}^\top
+\]
+
+    %Then $G_n=P_{n,H}C_HP_{n,H}^\top$
+    %wts also: $\phi_2(i) = rev_{H}(i)/H$
+\end{lemma}
+
+
+
+\begin{lemma} [Properties of $C_H$ ]
+$C_H$ is circulant, symmetric, and positive definite. 
+\end{lemma}
+
+\begin{proof}
+
+    
+\item \textbf{Circulant}: by construction 
+\[ 
+ c_j=\kappa(\bh j/H),\qquad
+ C_H=(c_{(i-j)\bmod H})_{i,j=0}^{H-1}.
+\]
+\item \textbf{Symmetric}: (show $c_{H-j} = c_j$ since $\kappa$ is even and periodic)
+\item \textbf{Positive definite}:
+\end{proof}
+
+
+\begin{lemma} [even/odd block]
+   $H=2N$ \[
+ C_{2N}=\begin{pmatrix} A&B\\ B^\top&A\end{pmatrix},
+ \]
+ where where $A,B$ are circulant matrices of size $N$.
+\end{lemma}
+
+\begin{lemma} [Prefix of a Schur complement]
+   $PSP^\top$ is a bit-reversal
+prefix of a circulant of size N.
+\end{lemma}
+
+
+\begin{proposition}[Recursive prefix solve in exact arithmetic]\label{prop:fft}
+Given the positive Fourier eigenvalues of $C_H$, a linear system
+$G_nu=f$ with any right-hand side can be solved by recursive circulant
+elimination in $O(H\log H)=O(n\log n)$ arithmetic and $O(H)=O(n)$
+working storage. The singleton case is handled directly.
+\end{proposition}
+
+\begin{proof}
+    
+\end{proof}
+\end{document}

@@ -1,9 +1,14 @@
 \documentclass[preprint,12pt,authoryear]{elsarticle}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,enumitem,graphicx}
+\usepackage{algorithm,algpseudocode}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 
 \begin{document} 
 
@@ -41,9 +46,11 @@ Following \citet{HKKN12}, we assign one weight to each block of points
 determined by the binary digits of $n$. They gave the optimal weights of
 this kind as the solution of a linear system, but considered computing them
 impractical. We show that in base $2$ the optimal block weights are given by
-a recursion of $\mathcal O(\log n)$ operations, are always positive, are
-strictly better than truncation, and give a value of $P_{\alpha,2}$ that
-decreases with every added point.
+a recursion over the binary digits of $n$ that takes at most
+$9\log_2n$ arithmetic operations, which is optimal up to a constant factor,
+and that is numerically stable. The optimal block weights are always
+positive, are strictly better than truncation, and give a value of
+$P_{\alpha,2}$ that decreases with every added point.
 
 \subsection{Block weights}\label{sec:bw-def}
 
@@ -63,9 +70,9 @@ be the sample mean over the block at level $\ell$. A \emph{block rule}
 gives this block a share $\theta_\ell$ of the total weight:
 \begin{equation}\label{eq:bw-weights}
  \widehat I_n(f)=\sum_{\ell\in\mathcal L(n)}\theta_\ell\,\widehat I_{n,\ell}(f),
- \qquad w_i=\frac{\theta_\ell}{2^\ell}\ \text{ for $i$ in the block at level $\ell$},
- \qquad \sum_{\ell\in\mathcal L(n)}\theta_\ell=1 .
+ \qquad \sum_{\ell\in\mathcal L(n)}\theta_\ell=1,
 \end{equation}
+so that $w_i=\theta_\ell/2^\ell$ for $i$ in the block at level $\ell$.
 Equal weights ($\theta_\ell=2^\ell/n$), truncation ($\theta_m=1$) and the
 power weights $\theta_\ell\propto2^{a\ell}$ of \citet{HKKN12} are all block
 rules.
@@ -77,9 +84,17 @@ Write
  =\sum_{\boldsymbol k\in B(\boldsymbol h,\ell,s)}\widetilde r(\boldsymbol k,\boldsymbol\gamma)^{-2\alpha}
 \]
 for the squared figure of merit of the first $2^\ell$ points with equal
-weights. These numbers decrease strictly in $\ell$ when some component of
-$\boldsymbol h$ is odd, and they are the only property of the lattice
-sequence that the results below use. For a block rule, the derivation in
+weights, and
+\[
+ g_\ell=d_\ell-d_{\ell+1}
+ =\sum_{\boldsymbol k\in B(\boldsymbol h,\ell,s)\setminus B(\boldsymbol h,\ell+1,s)}
+ \widetilde r(\boldsymbol k,\boldsymbol\gamma)^{-2\alpha}
+\]
+for the gain from doubling the number of points. We assume throughout that
+$g_\ell>0$ for all $\ell$, which holds when some component of
+$\boldsymbol h$ is odd. The optimal block weights depend on the lattice
+sequence only through the gaps $g_\ell$, and their figure of merit only
+through the $g_\ell$ and one value $d_{m+1}$. For a block rule, the derivation in
 \citet[Section~5.1]{MDH26} gives a quadratic form in the shares,
 \begin{align*}
  P_{\alpha,2}^2(\boldsymbol h,\boldsymbol\gamma,n,s,\boldsymbol w)
@@ -94,7 +109,7 @@ sequence that the results below use. For a block rule, the derivation in
 
 \begin{theorem}\label{thm:bw-structure}
 For $\ell,\ell'\in\mathcal L(n)$, $A_{\ell\ell}=d_\ell$, and
-$A_{\ell\ell'}=A_{\ell'\ell}=2d_{\ell+1}-d_\ell$ for $\ell>\ell'$.
+$A_{\ell\ell'}=A_{\ell'\ell}=d_\ell-2g_\ell$ for $\ell>\ell'$.
 \end{theorem}
 
 \begin{proof}
@@ -103,61 +118,121 @@ $\widehat I_{n,\ell}(e^{2\pi\sqrt{-1}\boldsymbol k^T\cdot})
 =e^{2\pi\sqrt{-1}\boldsymbol k^T(\boldsymbol h\phi(a_\ell)+\boldsymbol\Delta)}
 1_{B(\boldsymbol h,\ell,s)}(\boldsymbol k)$, where
 $a_\ell=n-\operatorname{trunc}(n,\ell)$ is its first index. This gives
-$A_{\ell\ell}=d_\ell$. For $\ell>\ell'$, only
+$A_{\ell\ell}=d_\ell$. For $\ell>\ell'$, since
+$B(\boldsymbol h,\ell,s)\subseteq B(\boldsymbol h,\ell',s)$, only
 $\boldsymbol k\in B(\boldsymbol h,\ell,s)$ contribute, each with the phase
 $e^{2\pi\sqrt{-1}\boldsymbol k^T\boldsymbol h(\phi(a_\ell)-\phi(a_{\ell'}))}$.
 The index $a_{\ell'}$ equals $a_\ell+2^\ell$ plus smaller powers of two, and
 $a_\ell$ is divisible by $2^{\ell+1}$, so
 $\phi(a_{\ell'})-\phi(a_\ell)=2^{-\ell-1}+\lambda\,2^{-\ell}$ for an integer
-$\lambda$. Writing $\boldsymbol k^T\boldsymbol h=u\,2^\ell$, the phase is
-$(-1)^u$, which equals $+1$ exactly when
+$\lambda$. Writing $\boldsymbol k^T\boldsymbol h=\nu\,2^\ell$ with
+$\nu\in\mathbb Z$, the phase is $(-1)^\nu$, which equals $+1$ exactly when
 $\boldsymbol k\in B(\boldsymbol h,\ell+1,s)$. Hence
-$A_{\ell\ell'}=d_{\ell+1}-(d_\ell-d_{\ell+1})$.
+$A_{\ell\ell'}=d_{\ell+1}-g_\ell=d_\ell-2g_\ell$.
 \end{proof}
 
 Every block at a lower level sits halfway between the points of the block
 at level $\ell$. On the wavenumbers that the next larger lattice cannot
 resolve, the errors of the two blocks add; on those it can resolve, they
 cancel. Because the block at level $\ell$ interacts in the same way with
-every lower-level block, the optimal shares can be found one level at a
-time, starting from the lowest.
+every lower-level block, the optimal rule for $n$ can be built from the
+optimal rule for a smaller sample size, one binary digit at a time.
+
+To state this, let $V_n$ denote the minimum of
+$P_{\alpha,2}^2(\boldsymbol h,\boldsymbol\gamma,n,s,\boldsymbol w)$ over
+block rules for $n$ points, set $V_0=+\infty$, and write
+\[
+ n=2^m+n',\qquad 0\le n'<2^m .
+\]
+The last $n'$ points have the same block structure as the first $n'$
+points: since $n$ and $n'$ have the same binary digits below $m$, the block
+at level $\ell<m$ of $n$ consists of the indices $2^m+i$ for $i$ in the
+block at level $\ell$ of $n'$. For $v\in(d_m,+\infty]$ define
+\begin{equation}\label{eq:bw-Q}
+ Q_m(v)=\frac{2g_m}{v-d_m+4g_m},\qquad Q_m(+\infty)=0,
+\end{equation}
+a strictly decreasing function with values in $[0,\tfrac12)$.
+
+\begin{lemma}\label{lem:bw-step}
+Let $1\le n'<2^m$. Write a block rule $\boldsymbol\theta$ for $n$ as
+$\theta_m=1-\tau$ and $\theta_\ell=\tau\varphi_\ell$ for $\ell<m$, where
+$\boldsymbol\varphi$ is a block rule for $n'$ (any block rule if $\tau=0$).
+If the squared figure of merit $v$ of $\boldsymbol\varphi$ for $n'$ points
+satisfies $v>d_m$, then, with $Q=Q_m(v)$,
+\begin{equation}\label{eq:bw-square}
+ P_{\alpha,2}^2(\boldsymbol h,\boldsymbol\gamma,n,s,\boldsymbol w)
+ =d_m-2g_mQ+\frac{2g_m}{Q}\,(\tau-Q)^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By the correspondence of blocks above and Theorem~\ref{thm:bw-structure},
+the entries $A_{\ell\ell'}$ with $\ell,\ell'<m$ are the same for $n$ and
+for $n'$, so these entries contribute $\tau^2v$. The entries
+$A_{m\ell}=d_m-2g_m$, $\ell<m$, contribute
+$2(1-\tau)\tau(d_m-2g_m)$, because the shares $\varphi_\ell$ sum to one,
+and $A_{mm}=d_m$ contributes $(1-\tau)^2d_m$. Adding,
+\[
+ P_{\alpha,2}^2=d_m-4g_m\tau+(v-d_m+4g_m)\tau^2
+ =d_m-4g_m\tau+\frac{2g_m}{Q}\tau^2,
+\]
+and completing the square gives~\eqref{eq:bw-square}.
+\end{proof}
 
 \begin{theorem}\label{thm:bw-recursion}
-Let $\ell_{\min}=\min\mathcal L(n)$ and set $E\leftarrow d_{\ell_{\min}}$.
-For the remaining $\ell\in\mathcal L(n)$ in increasing order, with
-$g=d_\ell-d_{\ell+1}$, set
-\begin{equation}\label{eq:bw-rec}
- q_\ell\leftarrow\frac{2g}{E-d_\ell+4g},\qquad E\leftarrow d_\ell-2g\,q_\ell .
-\end{equation}
-Then $0<q_\ell<\tfrac12$, and the shares
-\[
- \theta_\ell=(1-q_\ell)\prod_{\ell'\in\mathcal L(n),\ \ell'>\ell}q_{\ell'}
- \quad(\ell>\ell_{\min}),\qquad
- \theta_{\ell_{\min}}=\prod_{\ell'\in\mathcal L(n),\ \ell'>\ell_{\min}}q_{\ell'}
-\]
-uniquely minimize $P_{\alpha,2}(\boldsymbol h,\boldsymbol\gamma,n,s,\boldsymbol w)$
-among block rules. We write $\boldsymbol w_{\rm blk}$ for the corresponding
-weights; the minimum value of $P_{\alpha,2}^2$ is the final value of $E$.
+For $n=2^m+n'$ with $0\le n'<2^m$, let $q_n=Q_m(V_{n'})$. Then
+\begin{enumerate}[label=(\roman*)]
+\item $q_n=0$ if $n$ is a power of two and $0<q_n<\tfrac12$ otherwise;
+\item $V_n=d_m-2g_m\,q_n$, so that $d_{m+1}<V_n\le d_m$;
+\item the unique block rule attaining $V_n$ gives weight
+  $(1-q_n)2^{-m}$ to each of the first $2^m$ points and distributes the
+  remaining share $q_n$ over the last $n'$ points as the optimal block rule
+  for $n'$ does:
+  \begin{equation}\label{eq:bw-nest}
+   w_i^{(n)}=\begin{cases}(1-q_n)\,2^{-m}, & 0\le i<2^m,\\
+   q_n\,w_{i-2^m}^{(n')}, & 2^m\le i<n.\end{cases}
+  \end{equation}
+\end{enumerate}
+We write $\boldsymbol w_{\rm blk}=\boldsymbol w^{(n)}$ for these weights.
 \end{theorem}
 
 \begin{proof}
-For $\ell\in\mathcal L(n)$, let $E_\ell$ be the value of $E$ after level
-$\ell$ is processed. We show by induction on $\ell$ that $E_\ell$ is the
-minimum over block rules on the levels $\ell'\le\ell$ of $\mathcal L(n)$,
-and that $E_\ell>d_{\ell+1}$; both hold for $\ell=\ell_{\min}$. For a larger
-$\ell$, a rule giving total share $\tau\neq0$ to the lower levels, arranged
-as a rule $R$, has, by Theorem~\ref{thm:bw-structure},
+We use strong induction on $n\ge1$. If $n=2^m$, the only block rule is
+$\theta_m=1$, so $V_n=d_m$ and $q_n=Q_m(V_0)=0$, as claimed. Let
+$n'\ge1$ and $m'=\lfloor\log_2n'\rfloor<m$. By the
+induction hypothesis, $V_{n'}>d_{m'+1}\ge d_m$, so $q_n=Q_m(V_{n'})$ is
+defined and lies in $(0,\tfrac12)$. This is (i).
+
+Take any block rule for $n$, written as in Lemma~\ref{lem:bw-step}; if
+$\tau=0$, choose $\boldsymbol\varphi$ to be the optimal rule for $n'$. The
+squared figure of merit $v$ of $\boldsymbol\varphi$ satisfies
+$v\ge V_{n'}>d_m$, so~\eqref{eq:bw-square} applies, and since $Q_m$ is
+decreasing, $Q=Q_m(v)\le q_n$. Therefore
 \[
- P_{\alpha,2}^2=(1-\tau)^2d_\ell+2\tau(1-\tau)(d_\ell-2g)+\tau^2P_R^2
- =d_\ell-4g\tau+\bigl(P_R^2-d_\ell+4g\bigr)\tau^2 .
+ P_{\alpha,2}^2(\boldsymbol h,\boldsymbol\gamma,n,s,\boldsymbol w)
+ \ge d_m-2g_mQ\ge d_m-2g_mq_n .
 \]
-For fixed $\tau$ this is smallest when $P_R^2$ equals the value $E$ from
-the previous level $\ell'<\ell$. By induction that value exceeds
-$d_{\ell'+1}\ge d_\ell$, so the parabola in $\tau$ is minimized uniquely at
-$\tau=q_\ell\in(0,\tfrac12)$ with value $d_\ell-2gq_\ell=E_\ell$. If
-$\tau=0$, the cross term vanishes and $P_{\alpha,2}^2\ge d_\ell>E_\ell$.
-Finally $E_\ell-d_{\ell+1}=g(1-2q_\ell)>0$.
+Equality in the second inequality holds if and only if $v=V_{n'}$, that
+is, by the induction hypothesis, if and only if $\boldsymbol\varphi$ is the
+optimal rule for $n'$; equality in the first then holds if and only if
+$\tau=q_n$, which is positive, so the case $\tau=0$ is excluded. Hence
+$V_n=d_m-2g_mq_n$, attained only by the rule in (iii), and
+$V_n>d_m-g_m=d_{m+1}$ because $q_n<\tfrac12$. The weights
+in~\eqref{eq:bw-nest} follow from $w_i=\theta_\ell 2^{-\ell}$ and the
+correspondence of blocks.
 \end{proof}
+
+In words, the optimal rule for $n$ is a convex combination of the
+equal-weight rule on the first $2^m$ points and the optimal rule for $n'$
+on the remaining points. Unrolling~\eqref{eq:bw-nest}, let
+$q_\ell=q_{\operatorname{trunc}(n,\ell)}$ for $\ell\in\mathcal L(n)$, the
+value of $q$ for the sample size formed by the binary digits of $n$ up to
+$\ell$; then $q_{\ell_{\min}}=0$ for $\ell_{\min}=\min\mathcal L(n)$, and
+the shares are
+\begin{equation}\label{eq:bw-shares}
+ \theta_\ell=(1-q_\ell)\prod_{\ell'\in\mathcal L(n),\ \ell'>\ell}q_{\ell'},
+ \qquad\ell\in\mathcal L(n).
+\end{equation}
 
 \begin{theorem}\label{thm:bw-guarantees}
 Let $n$ not be a power of two. Then
@@ -166,22 +241,29 @@ Let $n$ not be a power of two. Then
   shares increase with the level, with $\theta_m>\tfrac12$;
 \item $d_{m+1}<P_{\alpha,2}^2(\boldsymbol h,\boldsymbol\gamma,n,s,
   \boldsymbol w_{\rm blk})<d_m$, where $d_m$ is the value for truncation;
-\item the fraction of the gap $d_m-d_{m+1}$ that is closed equals $2q_m$;
+\item the fraction of the gap $d_m-d_{m+1}$ that is closed equals $2q_n$;
 \item $P_{\alpha,2}(\boldsymbol h,\boldsymbol\gamma,n,s,\boldsymbol w_{\rm blk})$
   strictly decreases as $n$ increases.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Parts (a)--(c) follow from $0<q_\ell<\tfrac12$, $E_m=d_m-2(d_m-d_{m+1})q_m$
-and $E_m>d_{m+1}$ in the proof of Theorem~\ref{thm:bw-recursion}. For (d),
-note that the update~\eqref{eq:bw-rec} is increasing in $E$. Passing from
-$n$ to $n+1$ either adds a block at level $0$ (if $n_0=0$), or merges the
-blocks at levels $0,\dots,j-1$ into one block at level $j$ (if
-$n_0=\dots=n_{j-1}=1$ and $n_j=0$), leaving the higher levels unchanged. In
-the first case the optimal value on the lowest levels falls below
-$d_{\ell_{\min}}$; in the second it falls from a value above $d_j$ to $d_j$.
-The decrease propagates to $E_m$.
+(a) By Theorem~\ref{thm:bw-recursion}(i), $q_\ell\in(0,\tfrac12)$ for
+$\ell\in\mathcal L(n)\setminus\{\ell_{\min}\}$ and $q_{\ell_{\min}}=0$, so
+every share in~\eqref{eq:bw-shares} is positive and $\theta_m=1-q_n>\tfrac12$.
+If $\ell'<\ell$ are consecutive elements of $\mathcal L(n)$, then
+$\theta_{\ell'}/\theta_\ell=(1-q_{\ell'})q_\ell/(1-q_\ell)\le
+q_\ell/(1-q_\ell)<1$.
+(b) and (c) follow from $V_n=d_m-2g_mq_n$ with $0<q_n<\tfrac12$.
+(d) Let $F_m(v)=d_m-2g_mQ_m(v)$, which is strictly increasing on
+$(d_m,+\infty]$, so that $V_n=F_m(V_{n'})$ by
+Theorem~\ref{thm:bw-recursion}. We show by induction on $m$ that $V_n$ is
+strictly decreasing for $1\le n\le 2^m$; for $m=0$ there is nothing to
+prove. Assume this for $m$ and let $2^m\le n<2^{m+1}$. If
+$n+1<2^{m+1}$, then $n'+1\le2^m-1$, and $V_{n'+1}<V_{n'}$, by the induction
+hypothesis if $n'\ge1$ and because $V_0=+\infty$ if $n'=0$. Both values
+exceed $d_m$, so $V_{n+1}=F_m(V_{n'+1})<F_m(V_{n'})=V_n$. If $n+1=2^{m+1}$,
+then $V_{n+1}=d_{m+1}<V_n$ by Theorem~\ref{thm:bw-recursion}(ii).
 \end{proof}
 
 Positivity in part~(a) is not automatic: optimal kernel cubature weights
@@ -190,17 +272,188 @@ guarantee it. Not doing worse than truncation, on the other hand, is
 automatic, since truncation is a block rule. What
 Theorem~\ref{thm:bw-guarantees} adds is that the improvement is strict for
 every $n$, that its size is known exactly, and that the error never
-increases as points are added, even when blocks merge. The values
-$d_0,\dots,d_J$ serve all $n<2^J$; computing them takes $2^J$ kernel
-evaluations and no evaluations of $f$.
+increases as points are added, even when blocks merge.
 
 As an example, take $s=1$, $h=1$ and $\alpha=2$, so that
-$d_\ell=16^{-\ell}d_0$, and $n=13$. The recursion gives $q_2=1/138$ and
-$q_3=69/682$, hence weights $w_i=613/5456\approx0.112$ on the first eight
-points, $137/5456\approx0.025$ on the next four and $4/5456\approx0.0007$ on
-the last, compared with $1/13\approx0.077$ for equal weights. The resulting
-$P_{\alpha,2}$ is $10\%$ below that of truncation, whereas equal weights give
-$25$ times the squared value of truncation.
+$d_\ell=16^{-\ell}d_0$, and $n=13=8+5$, with $5=4+1$. Then $V_1=d_0$,
+$q_5=Q_2(V_1)=1/138$, $V_5=d_2-2g_2q_5$ and $q_{13}=Q_3(V_5)=69/682$. By
+\eqref{eq:bw-nest}, the weights are
+$(1-q_{13})/8=613/5456\approx0.112$ on the first eight points,
+$q_{13}(1-q_5)/4=137/5456\approx0.025$ on the next four and
+$q_{13}q_5=4/5456\approx0.0007$ on the last, compared with
+$1/13\approx0.077$ for equal weights. The resulting $P_{\alpha,2}$ is
+$10\%$ below that of truncation, whereas equal weights give $25$ times the
+squared value of truncation.
+
+\subsection{Computation, cost and stability}\label{sec:bw-alg}
+
+Theorem~\ref{thm:bw-recursion} defines $q_n$ through $V_{n'}$, which is
+computed most simply from the least significant binary digit upwards. Let
+$u$ denote the excess of the current optimal value over the next equal-weight
+value: after the digits $n_0,\dots,n_\ell$ have been processed,
+$u=V_{\operatorname{trunc}(n,\ell)}-d_{\ell+1}$. If $n_\ell=0$, the
+sample size is unchanged and only $d$ drops, so $u$ grows by $g_\ell$. If
+$n_\ell=1$, Theorem~\ref{thm:bw-recursion} with $m=\ell$, written in terms
+of the previous value of $u$, gives $q_\ell=2g_\ell/(u+4g_\ell)$ and the new
+excess $V-d_{\ell+1}=g_\ell(1-2q_\ell)=q_\ell u/2$. The first nonzero digit
+gives $V=d_{\ell_{\min}}$, so $u=g_{\ell_{\min}}$. This is
+Algorithm~\ref{alg:bw}; its second loop evaluates~\eqref{eq:bw-shares}.
+The first loop runs from the smallest block to the largest, because $q_n$
+depends on $V_{n'}$. The second loop runs the other way: it produces the
+shares from the largest block, which holds the first $2^m$ points, to the
+smallest, which holds the last $2^{\ell_{\min}}$ points. The weights
+$w_i=\theta_\ell/2^\ell$ therefore come out in the order of the points
+$\boldsymbol z_0,\dots,\boldsymbol z_{n-1}$.
+
+\begin{algorithm}[htb]
+\caption{Optimal block shares for $n$ points}\label{alg:bw}
+\begin{algorithmic}[1]
+\Require binary digits $n_0,\dots,n_m$ of $n$; gaps $g_{\ell_{\min}},\dots,g_m$
+\Ensure shares $\theta_\ell$, $\ell\in\mathcal L(n)$, from the largest
+  block ($\ell=m$) to the smallest ($\ell=\ell_{\min}$), and $u$ with
+  $V_n=d_{m+1}+u$
+\State $u\gets g_{\ell_{\min}}$
+\For{$\ell=\ell_{\min}+1,\dots,m$}\Comment{smallest block to largest}
+  \If{$n_\ell=1$}
+    \State $q_\ell\gets 2g_\ell/(u+4g_\ell)$; \quad $u\gets q_\ell u/2$
+  \Else
+    \State $u\gets u+g_\ell$
+  \EndIf
+\EndFor
+\State $\sigma\gets1$
+\For{$\ell\in\mathcal L(n)\setminus\{\ell_{\min}\}$ in decreasing order}\Comment{largest block to smallest}
+  \State $\theta_\ell\gets(1-q_\ell)\sigma$; \quad $\sigma\gets q_\ell\sigma$
+\EndFor
+\State $\theta_{\ell_{\min}}\gets\sigma$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}\label{thm:bw-cost}
+Let $n$ not be a power of two.
+\begin{enumerate}[label=(\alph*)]
+\item Algorithm~\ref{alg:bw} computes the optimal shares with at most
+  $9(m-\ell_{\min})\le9\log_2n$ arithmetic operations and $\mathcal O(r)$
+  memory, where $r=|\mathcal L(n)|$; one more addition gives $V_n$.
+\item Any algorithm that computes $\theta_m$ from the gaps by arithmetic
+  operations with one or two operands uses at least $m-\ell_{\min}$
+  operations.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) In the first loop, each of the
+$m-\ell_{\min}-(r-1)$ zero digits costs one addition and each of the $r-1$
+nonzero digits costs six operations ($2g_\ell$, $4g_\ell$, one addition,
+one division, one multiplication, one halving). The second loop costs three
+operations per level. The total is
+$(m-\ell_{\min})+8(r-1)\le9(m-\ell_{\min})$, since
+$r-1\le m-\ell_{\min}$.
+
+(b) Each update of $u$ in Algorithm~\ref{alg:bw} is strictly increasing in
+both $u$ and $g_\ell$, so, by induction, the value of $u$ before level $m$
+is processed is strictly increasing in each of $g_{\ell_{\min}},\dots,
+g_{m-1}$; and $\theta_m=1-2g_m/(u+4g_m)$ is strictly increasing in $u$ and
+strictly decreasing in $g_m$. Hence $\theta_m$ depends on all
+$N=m-\ell_{\min}+1$ gaps. In a computation with $p$ operations of at most
+two operands each, consider the operations on which the output depends.
+They have at most $2p$ incoming edges, and each of the $N$ inputs and each
+of these operations other than the last has at least one outgoing edge
+among them, so $N+p-1\le2p$, that is, $p\ge N-1$.
+\end{proof}
+
+Algorithm~\ref{alg:bw} is thus optimal up to a factor of at most nine. Its
+cost is also negligible next to everything else: evaluating the weighted
+rule needs $n$ values of $f$ and an $n$-term sum, so the weights add
+$\mathcal O(\log n)$ operations to an $\mathcal O(n)$ computation. The gaps
+$g_0,\dots,g_{J-1}$ serve all $n<2^J$, and computing them takes $2^J$
+kernel evaluations and no evaluations of $f$. By comparison, the approach
+of \citet[Section~4.3]{HKKN12} forms the $r\times r$ matrix
+$(A_{\ell\ell'})$, each entry by a kernel sum of length $2^{\max(\ell,\ell')}$
+\citep[Proposition~2]{HKKN12}, and solves a dense linear system in
+$\mathcal O(r^3)$ operations, for every new $n$.
+
+\begin{remark}\label{rem:bw-tridiag}
+The reason a linear-time algorithm exists is that the quadratic form is
+tridiagonal in the cumulative shares. Let $\ell_1<\dots<\ell_r$ be the
+elements of $\mathcal L(n)$, $S_j=\theta_{\ell_1}+\dots+\theta_{\ell_j}$,
+$S_0=0$ and $c_\ell=d_\ell-2g_\ell$. Since
+$A_{\ell_i\ell_j}=c_{\ell_{\max(i,j)}}+2g_{\ell_i}\delta_{ij}$ by
+Theorem~\ref{thm:bw-structure},
+\[
+ P_{\alpha,2}^2
+ =c_{\ell_r}+\sum_{j=1}^{r-1}\bigl(c_{\ell_j}-c_{\ell_{j+1}}\bigr)S_j^2
+ +2\sum_{j=1}^{r}g_{\ell_j}\bigl(S_j-S_{j-1}\bigr)^2 ,\qquad S_r=1,
+\]
+which couples only neighbouring $S_j$. The first loop of
+Algorithm~\ref{alg:bw} amounts to forward elimination for the
+corresponding tridiagonal system, expressing $S_{j-1}=q_{\ell_j}S_j$, and
+the second loop is back substitution from $S_r=1$.
+\end{remark}
+
+\begin{remark}\label{rem:bw-onepass}
+If only the estimate is needed, the second loop can be dropped: starting
+from $\widehat I\gets\widehat I_{n,\ell_{\min}}(f)$ and setting
+$\widehat I\gets(1-q_\ell)\,\widehat I_{n,\ell}(f)+q_\ell\,\widehat I$
+whenever $n_\ell=1$ in the first loop returns
+$\widehat I_n(f)=\sum_i w_{{\rm blk},i}f(\boldsymbol z_i)$. With prefix sums of the
+$f(\boldsymbol z_i)$, each block mean costs $\mathcal O(1)$, so the
+estimate for a new $n$ costs $\mathcal O(\log n)$ once the function values
+are available. If the $d_\ell$ are stored rather than the $g_\ell$, the
+zero digits can be skipped by adding $d_{\ell'+1}-d_\ell$ to $u$ at each
+nonzero digit $\ell$, where $\ell'$ is the previous nonzero digit; this
+reduces the cost to $\mathcal O(r)$ but introduces a subtraction.
+\end{remark}
+
+Algorithm~\ref{alg:bw} is also numerically stable, because apart from
+$1-q_\ell$ with $q_\ell<\tfrac12$ it only adds, multiplies and divides
+positive numbers.
+
+\begin{proposition}\label{prop:bw-stable}
+Suppose the gaps $g_\ell$ are floating-point numbers and
+Algorithm~\ref{alg:bw} is run in floating-point arithmetic with unit
+roundoff $\varepsilon$, without underflow or overflow. Then, to first order
+in $\varepsilon$, the computed $u$ and $\theta_\ell$ have relative errors
+at most $3(m-\ell_{\min})\varepsilon$ and
+$(r-1)\bigl(3(m-\ell_{\min})+2\bigr)\varepsilon$, respectively. If instead
+the gaps carry relative errors at most $\kappa$ and the arithmetic is exact,
+$u$ has relative error at most $\kappa$, and each $\theta_\ell$ has
+relative error at most $2(r-1)\kappa$ to first order in $\kappa$.
+\end{proposition}
+
+\begin{proof}
+Let $\delta$ be the relative error of $u$ when level $\ell$ is reached. A
+zero digit computes $u+g_\ell$, whose relative error is at most
+$\delta\,u/(u+g_\ell)+\varepsilon\le\delta+\varepsilon$. A nonzero digit
+computes $t=u+4g_\ell$, $q_\ell=2g_\ell/t$ and $q_\ell u/2$, where
+multiplication by $2$ and $4$ is exact. To first order, $t$ has relative
+error $(1-2q_\ell)\delta+\eta_1$, $q_\ell$ has relative error
+$-(1-2q_\ell)\delta-\eta_1+\eta_2$, and the new $u$ has relative error
+$2q_\ell\delta-\eta_1+\eta_2+\eta_3$, with $|\eta_i|\le\varepsilon$. Since
+$2q_\ell<1$, each digit adds at most $3\varepsilon$, which gives the bound
+for $u$ and, for every $q_\ell$, a relative error at most
+$3(m-\ell_{\min})\varepsilon$. As $q_\ell<\tfrac12$, the relative error of
+$1-q_\ell$ is at most that of $q_\ell$ plus $\varepsilon$. Each
+$\theta_\ell$ is a product of at most $r-1$ such factors formed with at
+most $r-1$ multiplications, which gives the bound for $\theta_\ell$. For
+perturbed gaps, $u$ is positively homogeneous of degree one and increasing
+in every gap, so multiplying all gaps by factors in $[1-\kappa,1+\kappa]$
+moves $u$ by a factor in the same interval. Each $q_\ell$ is a function of
+the ratio of $u$ to $g_\ell$, with relative condition number
+$1-2q_\ell<1$, so its relative error is at most $2\kappa$, as is that of
+$1-q_\ell$, and $\theta_\ell$ is a product of at most $r-1$ such factors.
+\end{proof}
+
+In double precision with $m=20$, Proposition~\ref{prop:bw-stable} bounds the
+relative error of the shares by about $1.4\times10^{-13}$, so in practice
+their accuracy is limited only by that of the gaps. The gaps should
+therefore be formed in the same extended precision as the $d_\ell$ and
+rounded once; the rest of the computation can then be done in double
+precision. In a test with slowly decaying $d_\ell$
+($d_{\ell+1}/d_\ell\in(0.97,0.9999)$) and $n\approx2^{19}$,
+Algorithm~\ref{alg:bw} reproduced 60-digit reference shares to a relative
+error of $7\times10^{-16}$, whereas the same recursion written in terms of
+double-precision $d_\ell$, which subtracts nearly equal numbers, had a
+relative error of $10^{-12}$.
 
 \subsection{Numerical results}\label{sec:bw-num}
 
