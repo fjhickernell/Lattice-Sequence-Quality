@@ -33,7 +33,7 @@
 \]
 \end{lemma}
 \begin{proof}
-Let $N = 2^q$ so $2N = 2^{q+1}$. Binary expansion of an integer $i, 0  \le i < N$:
+Let $N = 2^q$ so $2N = 2^{q+1}$. Express $i, 0  \le i < N$, as its binary expansion:
 \[
 i = \sum_{\ell = 0}^{q-1}b_{\ell}2^{\ell}, \quad b_{\ell} \in \{0,1\}.
 \]
@@ -42,11 +42,11 @@ Define
 \rev_{N}(i) = \sum_{\ell = 0}^{q-1} b_{\ell}2^{q-1-\ell},
 \] which reverses the order of the $q$ binary digits.
 
- The binary expansion of $i$ with $q+1$ digits, where $0  \le i < 2N$:
-\[
-i = \sum_{\ell = 0}^{q}b_{\ell}2^{\ell} = \sum_{\ell = 0}^{q-1}b_{\ell}2^{\ell} + 0 \times 2^q,
-%,\quad b_{\ell} \in \{0,1\}.
-\]
+
+% \[
+% i = \sum_{\ell = 0}^{q}b_{\ell}2^{\ell} = \sum_{\ell = 0}^{q-1}b_{\ell}2^{\ell} + 0 \times 2^q,
+% %,\quad b_{\ell} \in \{0,1\}.
+% \]
 Since $0\le i<N$, its binary representation with $q+1$ digits has an additional most significant digit equal to zero, i.e. $b_q=0$. Reversing these $q+1$ digits gives:
 \begin{align*}
     \rev_{2N}(i) &= \sum_{\ell = 0}^{q} b_{\ell}2^{q-\ell} \\
@@ -59,7 +59,7 @@ Now consider $N + i = 2^q + i$. Its binary representation with $q+1$ digits has 
 \[
 N + i = 1\times 2^q + \sum_{\ell=0}^{q-1} b_{\ell}2^{\ell}
 \]
-Then these $q+1$ digits gives:
+Reversing these $q+1$ digits gives:
 \begin{align*}
     \rev_{2N}(N +i) &= 1 \times 2^0 + \sum_{\ell=0}^{q-1} b_{\ell}2^{q-\ell} \\
     &= 1 + 2\sum_{\ell=0}^{q-1}b_{\ell}2^{q-1-\ell} \\
@@ -89,14 +89,17 @@ $C_H$ is circulant, symmetric, and positive definite.
 
 \begin{proof}
 
-    
-\item \textbf{Circulant}: by construction 
+  \begin{itemize}
+      
+  
+\item Circulant: by construction 
 \[ 
  c_j=\kappa(\bh j/H),\qquad
  C_H=(c_{(i-j)\bmod H})_{i,j=0}^{H-1}.
 \]
-\item \textbf{Symmetric}: (show $c_{H-j} = c_j$ since $\kappa$ is even and periodic)
-\item \textbf{Positive definite}:
+\item Symmetric: (show $c_{H-j} = c_j$ since $\kappa$ is even and periodic)
+\item Positive definite:
+\end{itemize} 
 \end{proof}
 
 
@@ -104,12 +107,13 @@ $C_H$ is circulant, symmetric, and positive definite.
    $H=2N$ \[
  C_{2N}=\begin{pmatrix} A&B\\ B^\top&A\end{pmatrix},
  \]
- where where $A,B$ are circulant matrices of size $N$.
+ where $A,B$ are circulant matrices of size $N$.
 \end{lemma}
 
 \begin{lemma} [Prefix of a Schur complement]
+ Let $H=2N$ and $n=N+r$, $0<r<N$. Define the full Schur circulant $S=A-B^\top A^{-1}B$. Then
    $PSP^\top$ is a bit-reversal
-prefix of a circulant of size N.
+prefix of a circulant of size N, where $P$
 \end{lemma}
 
 
