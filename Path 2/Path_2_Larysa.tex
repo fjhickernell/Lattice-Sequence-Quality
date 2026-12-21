@@ -97,7 +97,16 @@ $C_H$ is circulant, symmetric, and positive definite.
  c_j=\kappa(\bh j/H),\qquad
  C_H=(c_{(i-j)\bmod H})_{i,j=0}^{H-1}.
 \]
-\item Symmetric: (show $c_{H-j} = c_j$ since $\kappa$ is even and periodic)
+\item Symmetric:
+\begin{align*}
+    (C_H)_{ab} &= c_{(a-b)\bmod H} \\
+    &= \kappa\left(\frac{\bh (a-b)}{H}\bmod H\right) \\
+    &= \kappa\left(\frac{\bh (a-b)}{H}\right) \quad\text{(since $\kappa$ is periodic)} \\
+    &= \kappa\left(\frac{-\bh (a-b)}{H}\right) \quad\text{(since $\kappa$ is even)} \\
+    &=\kappa\left(\frac{\bh (b-a)}{H}\right) \\
+    &= c_{(b-a)\bmod H} \\
+    &= (C_H)_{ba}
+\end{align*}
 \item Positive definite:
 \end{itemize} 
 \end{proof}
