@@ -108,6 +108,12 @@ $C_H$ is circulant, symmetric, and positive definite.
     &= (C_H)_{ba}
 \end{align*}
 \item Positive definite:
+% $C_H$ is positive definite iff all its DFT coefficients $> 0$.
+% maybe change \lambda_k to \lambda_c or something
+\begin{align*}
+    \lambda_k &= \sum_{j=o}^{H-1}\kappa\left(\frac{\bh j}{H}\right) e^{-2\pi ikj/H} \\
+    &= \sum_{j=o}^{H-1}\left( 1 + \sum_{\bk \neq 0}\rho_{\bk}e^{2\pi i \bk^\top(\bh j/H)} \right)e^{-2\pi ikj/H}
+\end{align*}
 \end{itemize} 
 \end{proof}
 
