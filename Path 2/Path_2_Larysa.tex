@@ -75,7 +75,7 @@ Reversing these $q+1$ digits gives:
     Let $H=2^{\lceil\log_2n\rceil}$. Then
 \[
 G_n=P_{n,H}C_HP_{n,H}^\top,
-\] where $P_{n,H}$ selects the indices $\rev_H(0),\ldots,\rev_H(n-1)$.
+\] where $P_{n,H} \in \mathbb R^{n \times H}$ is the row-selection matrix that selects the indices $\rev_H(0),\ldots,\rev_H(n-1)$.
 % \[
 % \rev_H(0),\ldots,\rev_H(n-1)
 % \]  in sequence order.
@@ -105,6 +105,18 @@ Thus, the $i$-th lattice point is
 =\bh \phi_2(i)
 =\bh\frac{\rev_H(i)}{H}.
 \]
+
+
+
+\begin{align*}
+   \left(G_n \right)_{ij} &= K(\bx_i, \bx_j) \\
+   &= \kappa(\bx_i - \bx_j) \\
+   &= \kappa \left( \frac{\bh \rev_H(i)}{H} - \frac{\bh \rev_H(j)}{H} \right) \\
+   &= \kappa \left( \frac{\bh (\rev_H(i) - \rev_H(j)) }{H}\right) \\
+   &= c_{(\rev_H(i) - \rev_H(j)) \mod H}
+   
+\end{align*}
+
 \end{proof}
 
 
