@@ -85,7 +85,7 @@ G_n=P_{n,H}C_HP_{n,H}^\top,
     %wts also: $\phi_2(i) = rev_{H}(i)/H$
 \end{lemma}
 \begin{proof}
-    Let $q = \lceil\log_2n\rceil$, s.t. $H = 2^q$. Then
+    Let $q = \lceil\log_2n\rceil$, s.t. $H = 2^q$. UsThen
 \begin{align*}
   \frac{\rev_H(i)}{H} &= 2^{-q}\sum_{\ell = 0}^{q-1}n_{\ell}2^{q-1-\ell}  \\
   &= \sum_{\ell = 0}^{q-1}n_{\ell}2^{-1-\ell} \\
@@ -113,8 +113,8 @@ Thus, the $i$-th lattice point is
    &= \kappa(\bx_i - \bx_j) \\
    &= \kappa \left( \frac{\bh \rev_H(i)}{H} - \frac{\bh \rev_H(j)}{H} \right) \\
    &= \kappa \left( \frac{\bh (\rev_H(i) - \rev_H(j)) }{H}\right) \\
-   &= c_{(\rev_H(i) - \rev_H(j)) \mod H}
-   
+   &= c_{(\rev_H(i) - \rev_H(j))\bmod H} \\
+   &= (C_h)_{\rev_H(i),\rev_H(j)}
 \end{align*}
 
 \end{proof}
