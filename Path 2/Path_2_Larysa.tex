@@ -85,7 +85,10 @@ G_n=P_{n,H}C_HP_{n,H}^\top,
     %wts also: $\phi_2(i) = rev_{H}(i)/H$
 \end{lemma}
 \begin{proof}
-    Let $q = \lceil\log_2n\rceil$, s.t. $H = 2^q$. Using the binary representation of $0 \leq i < $
+    Let $q = \lceil\log_2n\rceil$, s.t. $H = 2^q$. Using the binary representation of $0 \leq i < H$: 
+    \[
+    i = \sum_{\ell = 0}^{q-1}n_{\ell}2^{\ell}, \quad n_{\ell} \in \{0,1\}.
+\]
     
     Then
 \begin{align*}
