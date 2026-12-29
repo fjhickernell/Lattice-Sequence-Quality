@@ -84,7 +84,28 @@ G_n=P_{n,H}C_HP_{n,H}^\top,
     %Then $G_n=P_{n,H}C_HP_{n,H}^\top$
     %wts also: $\phi_2(i) = rev_{H}(i)/H$
 \end{lemma}
-\be
+\begin{proof}
+    Let $q = \lceil\log_2n\rceil$, s.t. $H = 2^q$. Then
+\begin{align*}
+  \frac{\rev_H(i)}{H} &= 2^{-q}\sum_{\ell = 0}^{q-1}n_{\ell}2^{q-1-\ell}  \\
+  &= \sum_{\ell = 0}^{q-1}n_{\ell}2^{-1-\ell} \\
+  &= \phi_2(i)
+\end{align*}
+    
+% \[
+% \frac{\rev_H(i)}{H} = 2^{-q}\sum_{\ell = 0}^{q-1}n_{\ell}2^{q-1-\ell}  
+%   = \sum_{\ell = 0}^{q-1}n_{\ell}2^{-1-\ell} 
+%   = \phi_2(i)
+% \]
+
+
+Thus, the $i$-th lattice point is
+\[
+\bx(i)
+=\bh \phi_2(i)
+=\bh\frac{\rev_H(i)}{H}.
+\]
+\end{proof}
 
 
 \begin{lemma} [Properties of $C_H$ ]
