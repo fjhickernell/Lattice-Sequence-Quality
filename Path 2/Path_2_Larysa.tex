@@ -35,11 +35,11 @@
 \begin{proof}
 Let $N = 2^q$ so $2N = 2^{q+1}$. Express $i, 0  \le i < N$, as its binary expansion:
 \[
-i = \sum_{\ell = 0}^{q-1}b_{\ell}2^{\ell}, \quad b_{\ell} \in \{0,1\}.
+i = \sum_{\ell = 0}^{q-1}n_{\ell}2^{\ell}, \quad n_{\ell} \in \{0,1\}.
 \]
 Define
 \[
-\rev_{N}(i) = \sum_{\ell = 0}^{q-1} b_{\ell}2^{q-1-\ell},
+\rev_{N}(i) = \sum_{\ell = 0}^{q-1} n_{\ell}2^{q-1-\ell},
 \] which reverses the order of the $q$ binary digits.
 
 
@@ -47,22 +47,22 @@ Define
 % i = \sum_{\ell = 0}^{q}b_{\ell}2^{\ell} = \sum_{\ell = 0}^{q-1}b_{\ell}2^{\ell} + 0 \times 2^q,
 % %,\quad b_{\ell} \in \{0,1\}.
 % \]
-Since $0\le i<N$, its binary representation with $q+1$ digits has an additional most significant digit equal to zero, i.e. $b_q=0$. Reversing these $q+1$ digits gives:
+Since $0\le i<N$, its binary representation with $q+1$ digits has an additional most significant digit equal to zero, i.e. $n_q=0$. Reversing these $q+1$ digits gives:
 \begin{align*}
-    \rev_{2N}(i) &= \sum_{\ell = 0}^{q} b_{\ell}2^{q-\ell} \\
-    &= \sum_{\ell=0}^{q-1}b_{\ell}2^{q-\ell} +  0 \times 2^0 \\
-    &= 2\sum_{\ell=0}^{q-1}b_{\ell}2^{q-1-\ell} \\
+    \rev_{2N}(i) &= \sum_{\ell = 0}^{q} n_{\ell}2^{q-\ell} \\
+    &= \sum_{\ell=0}^{q-1}n_{\ell}2^{q-\ell} +  0 \times 2^0 \\
+    &= 2\sum_{\ell=0}^{q-1}n_{\ell}2^{q-1-\ell} \\
     &= 2\rev_{N}(i)
 \end{align*}
 
-Now consider $N + i = 2^q + i$. Its binary representation with $q+1$ digits has most significant digit equal to one, i.e. $b_q=1$. Thus,
+Now consider $N + i = 2^q + i$. Its binary representation with $q+1$ digits has most significant digit equal to one, i.e. $n_q=1$. Thus,
 \[
-N + i = 1\times 2^q + \sum_{\ell=0}^{q-1} b_{\ell}2^{\ell}
+N + i = 1\times 2^q + \sum_{\ell=0}^{q-1} n_{\ell}2^{\ell}
 \]
 Reversing these $q+1$ digits gives:
 \begin{align*}
-    \rev_{2N}(N +i) &= 1 \times 2^0 + \sum_{\ell=0}^{q-1} b_{\ell}2^{q-\ell} \\
-    &= 1 + 2\sum_{\ell=0}^{q-1}b_{\ell}2^{q-1-\ell} \\
+    \rev_{2N}(N +i) &= 1 \times 2^0 + \sum_{\ell=0}^{q-1} n_{\ell}2^{q-\ell} \\
+    &= 1 + 2\sum_{\ell=0}^{q-1}n_{\ell}2^{q-1-\ell} \\
     &= 1 + 2\rev_{N}(i)
 \end{align*}
 
@@ -72,10 +72,14 @@ Reversing these $q+1$ digits gives:
 
 
 \begin{lemma} [Circulant embedding]
-    %Let $H=2^{\lceil\log_2n\rceil}$
+    Let $H=2^{\lceil\log_2n\rceil}$. Then
 \[
-G_n=P_{n,H}C_HP_{n,H}^\top
-\]
+G_n=P_{n,H}C_HP_{n,H}^\top,
+\] where $P_{n,H}$ selects the indices $\rev_H(0),\ldots,\rev_H(n-1)$.
+% \[
+% \rev_H(0),\ldots,\rev_H(n-1)
+% \]  in sequence order.
+
 
     %Then $G_n=P_{n,H}C_HP_{n,H}^\top$
     %wts also: $\phi_2(i) = rev_{H}(i)/H$
@@ -126,11 +130,16 @@ $C_H$ is circulant, symmetric, and positive definite.
 \end{lemma}
 
 \begin{lemma} [Prefix of a Schur complement]
- Let $H=2N$ and $n=N+r$, $0<r<N$. Define the full Schur circulant $S=A-B^\top A^{-1}B$. Then
+ Let $H=2N$ and $n=N+r$, $0<r<N$. Define the full Schur circulant %$S=A-B^\top A^{-1}B$. 
+ \[
+ S=A-B^\top A^{-1}B
+ \]
+ Then
    $PSP^\top$ is a bit-reversal
-prefix of a circulant of size N, where $P$
+prefix of a circulant of size N, where $P$ selects the first $r$ odd indicies in bit-reversal order.
 \end{lemma}
 \begin{proof}
+    Since $A$ is a principle submatrix of $C_{2N} \succ0$, it is positive definite and thus invertible. Moreover, since $A$ and $B$ are circulant, closure properties of circulant matrices imply that $S$ is also circulant. Since $C_{2N}$ is positive definite and $A$ is invertible, by Schur complement lemma, $S$ is also positive definite. 
     
 \end{proof}
 
