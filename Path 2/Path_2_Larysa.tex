@@ -21,7 +21,7 @@
 \newcommand{\cH}{\mathcal H}
 
 \newcommand{\rev}{\operatorname{rev}}
-
+\newcommand{\ints}{ \mathbb Z}
 
 \begin{document}
 \section{Unrestricted point weights by recursive FFT solves}
@@ -85,12 +85,12 @@ G_n=P_{n,H}C_HP_{n,H}^\top,
     %wts also: $\phi_2(i) = rev_{H}(i)/H$
 \end{lemma}
 \begin{proof}
-    Let $q = \lceil\log_2n\rceil$, s.t. $H = 2^q$. Using the binary representation of $0 \leq i < H$: 
+    Let $q = \lceil\log_2n\rceil$, s.t. $H = 2^q$. Using the binary representation from earlier
     \[
-    i = \sum_{\ell = 0}^{q-1}n_{\ell}2^{\ell}, \quad n_{\ell} \in \{0,1\}.
+    i = \sum_{\ell = 0}^{q-1}n_{\ell}2^{\ell}, \quad n_{\ell} \in \{0,1\}
 \]
     
-    Then
+  we have
 \begin{align*}
   \frac{\rev_H(i)}{H} &= 2^{-q}\sum_{\ell = 0}^{q-1}n_{\ell}2^{q-1-\ell}  \\
   &= \sum_{\ell = 0}^{q-1}n_{\ell}2^{-1-\ell} \\
@@ -106,7 +106,7 @@ G_n=P_{n,H}C_HP_{n,H}^\top,
 
 Thus, the $i$-th lattice point is
 \[
-\bx(i)
+\bx_i
 =\bh \phi_2(i)
 =\bh\frac{\rev_H(i)}{H}.
 \]
@@ -114,14 +114,27 @@ Thus, the $i$-th lattice point is
 
 
 \begin{align*}
-   \left(G_n \right)_{ij} &= K(\bx_i, \bx_j) \\
+   (G_n)_{ij} &= K(\bx_i, \bx_j) \\
    &= \kappa(\bx_i - \bx_j) \\
    &= \kappa \left( \frac{\bh \rev_H(i)}{H} - \frac{\bh \rev_H(j)}{H} \right) \\
    &= \kappa \left( \frac{\bh (\rev_H(i) - \rev_H(j)) }{H}\right) \\
    &= c_{(\rev_H(i) - \rev_H(j))\bmod H} \\
-   &= (C_h)_{\rev_H(i),\rev_H(j)}
+   &= (C_H)_{\rev_H(i),\rev_H(j)}
 \end{align*}
 
+Since $P_{n,H}$ is a selection matrix, its $i$-th row is the standard basis vector $\boldsymbol{e}_{\rev_H(i)}^\top$, for $i = 0, \ldots, n-1$.
+
+So
+\begin{align*}
+    (P_{n,H}C_HP_{n,H}^\top)_{ij} &= \boldsymbol{e}_{\rev_H(i)}^\top C_H \boldsymbol{e}_{\rev_H(j)} \\
+    &= (C_H)_{\rev_H(i),\rev_H(j)} \\
+    & = (G_n)_{ij}
+\end{align*}
+
+Since this holds $\forall i,j = 0, \ldots, n-1$,
+\[
+G_n=P_{n,H}C_HP_{n,H}^\top,
+\]
 \end{proof}
 
 
@@ -142,7 +155,7 @@ $C_H$ is circulant, symmetric, and positive definite.
 \item Symmetric:
 \begin{align*}
     (C_H)_{ab} &= c_{(a-b)\bmod H} \\
-    &= \kappa\left(\frac{\bh (a-b)}{H}\bmod H\right) \\
+    &= \kappa\left(\frac{\bh ((a-b)\bmod H)}{H}\right) \\
     &= \kappa\left(\frac{\bh (a-b)}{H}\right) \quad\text{(since $\kappa$ is periodic)} \\
     &= \kappa\left(\frac{-\bh (a-b)}{H}\right) \quad\text{(since $\kappa$ is even)} \\
     &=\kappa\left(\frac{\bh (b-a)}{H}\right) \\
@@ -154,31 +167,81 @@ $C_H$ is circulant, symmetric, and positive definite.
 % maybe change \lambda_k to \lambda_c or something
 \begin{align*}
     \lambda_k &= \sum_{j=o}^{H-1}\kappa\left(\frac{\bh j}{H}\right) e^{-2\pi ikj/H} \\
-    &= \sum_{j=o}^{H-1}\left( 1 + \sum_{\bk \neq 0}\rho_{\bk}e^{2\pi i \bk^\top(\bh j/H)} \right)e^{-2\pi ikj/H}
+    &= \sum_{j=o}^{H-1}\left( 1 + \sum_{\bk \neq 0}\rho_{\bk}e^{2\pi i \bk^\top(\bh j/H)} \right)e^{-2\pi ikj/H} \\
+    &=\sum_{j=0}^{H-1}\sum_{\bk \in \ints^s} \rho_{\bk}e^{2\pi i (\bk^\top \bh - k)j/H} \\
+    &= \sum_{\bk \in \ints^s} \rho_{\bk}\sum_{j=0}^{H-1} e^{2\pi i (\bk^\top \bh - k)j/H} 
+   % &= \sum_{\bk \in \ints^s} \rho_{\bk} \times
+    % \begin{cases}
+    % \frac{e^{2\pi...}}{e^{2\pi..}} = 0,&\bk^\top\bh - k \equiv 0\\
+    % H, & \bk^\top\bh - k \not\equiv 0
+    % \end{cases}
 \end{align*}
 \end{itemize} 
 \end{proof}
 
 
 \begin{lemma} [even/odd block]
-   $H=2N$ \[
+  Let $H=2N$ \[
  C_{2N}=\begin{pmatrix} A&B\\ B^\top&A\end{pmatrix},
  \]
  where $A,B$ are circulant matrices of size $N$.
 \end{lemma}
 
+\begin{proof}
+    From the bit-reversal identities, 
+    \[ 
+     \rev_{2N}(i)=2\rev_N(i), \qquad \rev_{2N}(N+i)=2\rev_N(i)+1,
+    \]
+    it follows that the first $N$ indices in bit-reversal order are even, and the remaining $N$ are odd. 
+
+    Define \[
+    A_{ij} \coloneqq (C_{2N})_{2i,2j}, \qquad B_{ij} \coloneqq (C_{2N})_{2i,2j+1}, \qquad 0 \leq i,j < N.
+    \]
+
+These correspond even-even (even rows and even columns) and even-odd blocks, respectively.
+
+Since $C_2N$ is symmetric, the odd-even block is $B^\top$.
+For the odd-odd block:
+\begin{align*}
+    (C_{2N})_{2i+1,2j+1} &= c_{((2i+1)-(2j+1))\bmod 2N} \\
+    &= c_{(2(i-j)\bmod 2N} \\
+    &= A_{ij}
+\end{align*}
+ 
+Hence, \[
+ C_{2N}=\begin{pmatrix} A&B\\ B^\top&A\end{pmatrix}.
+ \]
+    The blocks are given by \[
+    A_{ij} = c_{(2(i-j)\bmod 2N}, \qquad B_{ij} = c_{(2(i-j)+ 1\bmod 2N}
+    \]
+    Their entries depend only on $i-j \bmod N$ since $i-j+N$ shifts the index of $c$ by $2N$, which leaves it unchanged modulo $2N$. 
+\end{proof}
+
+
 \begin{lemma} [Prefix of a Schur complement]
- Let $H=2N$ and $n=N+r$, $0<r<N$. Define the full Schur circulant %$S=A-B^\top A^{-1}B$. 
+ Let $H=2N$ and $n=N+r$, $0<r<N$. The Schur complement of $A$ in $C_{2N}$ is given by
  \[
  S=A-B^\top A^{-1}B
  \]
- Then
-   $PSP^\top$ is a bit-reversal
-prefix of a circulant of size N, where $P$ selects the first $r$ odd indicies in bit-reversal order.
+ Then $S$ is a circulant matrix of size $N \times N$ and $PSP^\top$  its $r \times r$ bit-reversal prefix, where $P$ selects the first $r$ odd indicies in bit-reversal order.
+  
 \end{lemma}
 \begin{proof}
     Since $A$ is a principle submatrix of $C_{2N} \succ0$, it is positive definite and thus invertible. Moreover, since $A$ and $B$ are circulant, closure properties of circulant matrices imply that $S$ is also circulant. Since $C_{2N}$ is positive definite and $A$ is invertible, by Schur complement lemma, $S$ is also positive definite. 
     
+   % To show  $PSP^\top$ is a bit-reversal prefix of S
+
+
+   By the bit-reversal identities $P$ selects the odd indices
+   \[
+   2\rev_N(0)+1, \ldots, 2\rev_N(r-1)+1.
+   \]
+   The odd indices of 2N-point grid, $1,3, \ldots, 2N-1$ correspond to positions $0,1,\ldots, N-1$ in the odd block via map $2j+1 \mapsto j$.
+   Thus, the selected indices correspond to
+   \[
+   \rev_N(0), \ldots, \rev_N(r-1),
+   \]
+   which are the first $r$ indices in bit-reversal order on the $N$-point grid. Therefore, $PSP^\top$ is a bit-reversal prefix of $S$.
 \end{proof}
 
 \begin{proposition}[Recursive prefix solve in exact arithmetic]\label{prop:fft}
