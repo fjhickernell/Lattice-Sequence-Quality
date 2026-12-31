@@ -169,13 +169,16 @@ $C_H$ is circulant, symmetric, and positive definite.
     \lambda_k &= \sum_{j=o}^{H-1}\kappa\left(\frac{\bh j}{H}\right) e^{-2\pi ikj/H} \\
     &= \sum_{j=o}^{H-1}\left( 1 + \sum_{\bk \neq 0}\rho_{\bk}e^{2\pi i \bk^\top(\bh j/H)} \right)e^{-2\pi ikj/H} \\
     &=\sum_{j=0}^{H-1}\sum_{\bk \in \ints^s} \rho_{\bk}e^{2\pi i (\bk^\top \bh - k)j/H} \\
-    &= \sum_{\bk \in \ints^s} \rho_{\bk}\sum_{j=0}^{H-1} e^{2\pi i (\bk^\top \bh - k)j/H} 
-   % &= \sum_{\bk \in \ints^s} \rho_{\bk} \times
-    % \begin{cases}
-    % \frac{e^{2\pi...}}{e^{2\pi..}} = 0,&\bk^\top\bh - k \equiv 0\\
-    % H, & \bk^\top\bh - k \not\equiv 0
-    % \end{cases}
+    &= \sum_{\bk \in \ints^s} \rho_{\bk}\sum_{j=0}^{H-1} e^{2\pi i (\bk^\top \bh - k)j/H} \\
+   &= \sum_{\bk \in \ints^s} \rho_{\bk} \times
+    \begin{cases}
+    \frac{e^{2\pi(\bk^\top \bh - k)-1}}{e^{2\pi(\bk^\top \bh - k)/H-1}} = 0,&\bk^\top\bh - k \not \equiv 0 \bmod H\\
+    H, & \bk^\top\bh - k \equiv 0 \bmod H
+    \end{cases} \\
+    &= H \sum_{\substack{
+    \bk \in \ints \\ \bk^\top \bh \equiv k}} \rho_{\bk}
 \end{align*}
+
 \end{itemize} 
 \end{proof}
 
